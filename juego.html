@@ -5,6 +5,25 @@
 <title>Buscaminas</title>
 
 <style>
+      a.boton-jugar {
+        background-color: #4CAF50;
+        color: white;
+        padding: 15px 30px;
+        font-size: 1.2em;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background-color 0.3s;
+        display: block;
+        width: 100%;              
+        max-width: 100%;
+        margin: 20px auto;      
+        text-align: center;
+        box-sizing: border-box; 
+    }
+    a.boton-jugar:hover {
+      background-color: #388e3c;
+    }
 :root {
   --color-fondo: #f5f7fa;
   --color-celda: #90CAF9;
@@ -273,6 +292,6 @@ function verificarVictoria() {
 
 iniciarJuego();
 </script>
-
+    <a href="index.html" class="boton-jugar">Regresar</a>
 </body>
 </html>
