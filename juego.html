@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Buscaminas</title>
+
+<style>
+:root {
+  --color-fondo: #f5f7fa;
+  --color-celda: #90CAF9;
+  --color-celda-abierta: #e3f2fd;
+  --color-mina: #F44336;
+  --color-bandera: #FF9800;
+}
+
+body {
+  font-family: 'Segoe UI';
+  text-align: center;
+  background: var(--color-fondo);
+}
+
+.tablero {
+  display: grid;
+  gap: 5px;
+  justify-content: center;
+  margin: 20px auto;
+}
+
+.celda {
+  width: 40px;
+  height: 40px;
+  background: var(--color-celda);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.abierta { background: var(--color-celda-abierta); }
+.mina { background: var(--color-mina); color: white; }
+.bandera { background: var(--color-bandera); }
+
+button {
+  padding: 10px 20px;
+  border: none;
+  background: #5C6BC0;
+  color: white;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/*  MENSAJES */
+.mensaje {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  display: none;
+}
+
+.ganar {
+  background-color: #C8E6C9;
+  color: #2E7D32;
+}
+
+.perder {
+  background-color: #FFCDD2;
+  color: #C62828;
+}
+
+.alerta {
+  background-color: #FFE082;
+  color: #E65100;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Buscaminas 💣</h1>
+<h3 id="contador-banderas"></h3>
+<button onclick="iniciarJuego()">Reiniciar</button>
+
+<div id="mensaje" class="mensaje"></div>
+
+<div id="tablero" class="tablero"></div>
+
+<script>
+const filas = parseInt(localStorage.getItem('filas')) || 8;
+const columnas = parseInt(localStorage.getItem('columnas')) || 8;
+const minasTotales = parseInt(localStorage.getItem('minas')) || 10;
+
+let banderasRestantes = parseInt(localStorage.getItem('banderas'));
+
+let tablero = [];
+
+function mostrarMensaje(texto, tipo) {
+  const mensaje = document.getElementById("mensaje");
+  mensaje.textContent = texto;
+  mensaje.className = "mensaje " + tipo;
+  mensaje.style.display = "block";
+}
+
+function iniciarJuego() {
+  tablero = [];
+
+  document.getElementById("mensaje").style.display = "none";
+
+  document.getElementById("tablero").style.gridTemplateColumns =
+    `repeat(${columnas}, 40px)`;
+
+  for (let i = 0; i < filas; i++) {
+    tablero[i] = [];
+    for (let j = 0; j < columnas; j++) {
+      tablero[i][j] = {
+        mina: false,
+        abierta: false,
+        bandera: false,
+        numero: 0
+      };
+    }
+  }
+
+  let minas = 0;
+  while (minas < minasTotales) {
+    let x = Math.floor(Math.random() * filas);
+    let y = Math.floor(Math.random() * columnas);
+
+    if (!tablero[x][y].mina) {
+      tablero[x][y].mina = true;
+      minas++;
+    }
+  }
+
+  for (let i = 0; i < filas; i++) {
+    for (let j = 0; j < columnas; j++) {
+      if (!tablero[i][j].mina) {
+        tablero[i][j].numero = contarMinas(i, j);
+      }
+    }
+  }
+
+  actualizarBanderas();
+  dibujar();
+}
+
+function actualizarBanderas() {
+  const txt = document.getElementById("contador-banderas");
+
+  if (banderasRestantes === -1) {
+    txt.textContent = "🚩 Ilimitadas";
+  } else {
+    txt.textContent = "🚩 Restantes: " + banderasRestantes;
+  }
+}
+
+function contarMinas(x, y) {
+  let total = 0;
+  for (let i = -1; i <= 1; i++) {
+    for (let j = -1; j <= 1; j++) {
+      let nx = x + i;
+      let ny = y + j;
+
+      if (nx >= 0 && nx < filas && ny >= 0 && ny < columnas) {
+        if (tablero[nx][ny].mina) total++;
+      }
+    }
+  }
+  return total;
+}
+
+function dibujar() {
+  const contenedor = document.getElementById("tablero");
+  contenedor.innerHTML = "";
+
+  for (let i = 0; i < filas; i++) {
+    for (let j = 0; j < columnas; j++) {
+      const celda = document.createElement("div");
+      celda.classList.add("celda");
+
+      celda.onclick = () => abrir(i, j);
+      celda.oncontextmenu = (e) => {
+        e.preventDefault();
+        ponerBandera(i, j);
+      };
+
+      if (tablero[i][j].abierta) {
+        celda.classList.add("abierta");
+
+        if (tablero[i][j].mina) {
+          celda.classList.add("mina");
+          celda.textContent = "💣";
+        } else if (tablero[i][j].numero > 0) {
+          celda.textContent = tablero[i][j].numero;
+        }
+      } else if (tablero[i][j].bandera) {
+        celda.classList.add("bandera");
+        celda.textContent = "🚩";
+      }
+
+      contenedor.appendChild(celda);
+    }
+  }
+}
+
+function ponerBandera(x, y) {
+  if (tablero[x][y].abierta) return;
+
+  if (tablero[x][y].bandera) {
+    tablero[x][y].bandera = false;
+    if (banderasRestantes !== -1) banderasRestantes++;
+  } else {
+    if (banderasRestantes === 0) {
+      mostrarMensaje("Sin banderas disponibles", "alerta");
+      return;
+    }
+    tablero[x][y].bandera = true;
+    if (banderasRestantes !== -1) banderasRestantes--;
+  }
+
+  actualizarBanderas();
+  dibujar();
+}
+
+function abrir(x, y) {
+  if (tablero[x][y].abierta || tablero[x][y].bandera) return;
+
+  tablero[x][y].abierta = true;
+
+  if (tablero[x][y].mina) {
+    mostrarMensaje("Perdiste", "perder");
+    revelarTodo();
+    return;
+  }
+
+  if (tablero[x][y].numero === 0) {
+    for (let i = -1; i <= 1; i++) {
+      for (let j = -1; j <= 1; j++) {
+        let nx = x + i;
+        let ny = y + j;
+
+        if (nx >= 0 && nx < filas && ny >= 0 && ny < columnas) {
+          abrir(nx, ny);
+        }
+      }
+    }
+  }
+
+  dibujar();
+  verificarVictoria();
+}
+
+function revelarTodo() {
+  tablero.forEach(f => f.forEach(c => c.abierta = true));
+  dibujar();
+}
+
+function verificarVictoria() {
+  let seguras = filas * columnas - minasTotales;
+  let abiertas = 0;
+
+  tablero.forEach(f => f.forEach(c => {
+    if (c.abierta && !c.mina) abiertas++;
+  }));
+
+  if (abiertas === seguras) {
+    mostrarMensaje("🎉 ¡Ganaste!", "ganar");
+    revelarTodo();
+  }
+}
+
+iniciarJuego();
+</script>
+
+</body>
+</html>

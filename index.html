@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Buscaminas</title>
+
+<style>
+:root {
+  --color-fondo: #f5f7fa;
+}
+
+body {
+  font-family: 'Segoe UI';
+  max-width: 800px;
+  margin: auto;
+  padding: 20px;
+  background: var(--color-fondo);
+  text-align: center;
+}
+
+.contenedor-juego {
+  background: white;
+  border-radius: 10px;
+  padding: 25px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.instrucciones {
+  background: #eef3f7;
+  padding: 15px;
+  border-left: 4px solid #607D8B;
+  margin: 20px 0;
+  text-align: left;
+}
+
+/* BOTONES */
+button {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-principiante {
+  background-color: #4CAF50;
+}
+
+.btn-principiante:hover {
+  background-color: #388E3C;
+}
+
+.btn-experto {
+  background-color: #F44336;
+}
+
+.btn-experto:hover {
+  background-color: #C62828;
+}
+
+.controles {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="contenedor-juego">
+
+<h1>Buscaminas 💣</h1>
+
+<div class="instrucciones"> 
+    <h3>Instrucciones del Juego:</h3> 
+    <ol> 
+        <li>El tablero está compuesto por una <strong>cuadrícula de casillas</strong>.</li> 
+        <li>Algunas casillas contienen <strong>minas ocultas</strong>.</li> 
+        <li>Haz clic en una casilla para <strong>descubrirla</strong>.</li> 
+        <li>Si descubres una <strong>mina 💣</strong>, el juego termina.</li> 
+        <li>Si la casilla no tiene mina, mostrará un <strong>número</strong> que indica cuántas minas hay alrededor.</li> 
+        <li>Usa <strong>clic derecho</strong> para <strong>marcar una casilla como posible mina 🚩</strong>.</li> 
+        <li>Debes usar la lógica para evitar las minas y <strong>descubrir todas las casillas seguras</strong>.</li> 
+        <li>Ganas cuando <strong>descubres todas las casillas sin minas</strong>.</li> 
+    </ol> 
+    <p><strong>Consejo:</strong> Los números te ayudan a identificar dónde están las minas cercanas. ¡Analiza bien antes de hacer clic!</p> </div>
+
+<h2>Selecciona dificultad</h2>
+
+<div class="controles">
+  <button class="btn-principiante" onclick="seleccionarModo('principiante')">
+    Principiante (8x8 - banderas ilimitadas)
+  </button>
+
+  <button class="btn-experto" onclick="seleccionarModo('experto')">
+    Experto (16x16 - 10 banderas)
+  </button>
+</div>
+
+</div>
+
+<script>
+function seleccionarModo(modo) {
+  if (modo === 'principiante') {
+    localStorage.setItem('filas', 8);
+    localStorage.setItem('columnas', 8);
+    localStorage.setItem('minas', 10);
+    localStorage.setItem('banderas', -1);
+  } else {
+    localStorage.setItem('filas', 16);
+    localStorage.setItem('columnas', 16);
+    localStorage.setItem('minas', 40);
+    localStorage.setItem('banderas', 10);
+  }
+
+  window.location.href = "juego.html";
+}
+</script>
+
+</body>
+</html>
